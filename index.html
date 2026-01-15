@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's | The HAL Classic</title>
+    <meta name="description" content="Experience the warmth of Old Bangalore. Newton's Resto Bar offers authentic North Indian cuisine and a breezy rooftop in HAL 2nd Stage.">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --gold: #D4AF37;        /* Premium Gold */
+            --amber: #FF9F1C;       /* Warm Light */
+            --charcoal: #0F1115;    /* Deep Background */
+            --glass: rgba(255, 255, 255, 0.03);
+            --text-main: #EAEAEA;
+            --text-muted: #9CA3AF;
+        }
+
+        /* RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--charcoal);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            opacity: 0; /* For loader fade-in */
+            transition: opacity 0.5s ease;
+        }
+        
+        body.loaded { opacity: 1; }
+
+        h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+
+        /* LOADER */
+        .loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: var(--charcoal);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .loader h1 { font-size: 3rem; color: var(--gold); letter-spacing: 5px; text-transform: uppercase; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* NAVIGATION - SMART HIDE/SHOW */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(15, 17, 21, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+        }
+        nav.hidden { transform: translateY(-100%); }
+        
+        .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #fff; }
+        .logo span { color: var(--gold); }
+        
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 25px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--gold); color: var(--charcoal); }
+
+        /* HERO - PARALLAX */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 120%;
+            background: linear-gradient(rgba(15, 17, 21, 0.3), rgba(15, 17, 21, 1)),
+                        url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            will-change: transform;
+        }
+
+        .hero-content { z-index: 2; max-width: 900px; padding: 0 20px; }
+        .hero-subtitle { color: var(--gold); text-transform: uppercase; letter-spacing: 4px; font-size: 0.9rem; margin-bottom: 20px; display: block; opacity: 0; transform: translateY(20px); animation: fadeInUp 1s forwards 0.5s; }
+        
+        .hero h1 { 
+            font-size: clamp(3.5rem, 8vw, 6rem); 
+            line-height: 1; 
+            margin-bottom: 30px; 
+            color: #fff; 
+            opacity: 0; 
+            transform: translateY(30px); 
+            animation: fadeInUp 1s forwards 0.8s; 
+        }
+
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* FEATURE SECTION - FLOATING CARDS */
+        .features { padding: 120px 0; position: relative; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 30px; }
+        
+        .intro-text { text-align: center; max-width: 700px; margin: 0 auto 80px; }
+        .intro-text p { font-size: 1.2rem; color: var(--text-muted); line-height: 1.8; }
+        .intro-text h2 { font-size: 3rem; margin-bottom: 20px; }
+
+        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        
+        .feature-card {
+            background: var(--glass);
+            padding: 40px 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card:hover { transform: translateY(-10px); background: rgba(255,255,255,0.05); border-color: var(--gold); }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 0; background: var(--gold); transition: 0.4s;
+        }
+        .feature-card:hover::before { height: 100%; }
+
+        .icon-box { font-size: 2rem; color: var(--gold); margin-bottom: 25px; }
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #fff; }
+        .feature-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* INTERACTIVE MENU */
+        .menu-section { padding: 100px 0; background: #0b0c0f; }
+        .menu-header { text-align: center; margin-bottom: 60px; }
+        
+        .tabs { display: flex; justify-content: center; gap: 40px; margin-bottom: 60px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+        .tab-link {
+            background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; font-family: 'Cormorant Garamond', serif; font-style: italic; transition: 0.3s; padding-bottom: 5px;
+        }
+        .tab-link.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+        
+        .menu-grid { display: none; grid-template-columns: repeat(2, 1fr); gap: 50px; animation: fadeIn 0.6s ease; }
+        .menu-grid.active { display: grid; }
+        
+        .menu-item { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 10px; }
+        .item-info h4 { font-size: 1.3rem; font-weight: 500; font-family: 'Cormorant Garamond', serif; }
+        .item-info p { font-size: 0.85rem; color: var(--text-muted); margin-top: 5px; }
+        .price { color: var(--gold); font-weight: 600; font-family: 'Montserrat', sans-serif; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* TESTIMONIAL - MAGAZINE STYLE */
+        .testimonial { padding: 120px 0; text-align: center; background: url('https://www.transparenttextures.com/patterns/black-felt.png'); }
+        .quote-icon { font-size: 3rem; color: var(--gold); opacity: 0.5; margin-bottom: 30px; }
+        .quote-text { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-style: italic; max-width: 800px; margin: 0 auto 40px; line-height: 1.4; }
+        .reviewer { font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+
+        /* FOOTER */
+        footer { padding: 80px 0; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; }
+        .footer-logo { font-size: 2.5rem; margin-bottom: 30px; font-family: 'Cormorant Garamond', serif; }
+        .footer-links { margin: 30px 0; }
+        .footer-links a { color: var(--text-muted); margin: 0 15px; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .footer-links a:hover { color: var(--gold); }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3.5rem; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .tabs { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader" id="loader">
+        <h1>Newton's</h1>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo">Newton's <span>Resto Bar</span></div>
+        <a href="#menu" class="nav-btn">View Menu</a>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content">
+            <span class="hero-subtitle">Est. Old Airport Road</span>
+            <h1>Where Classic Tastes<br>Meet Good Times.</h1>
+        </div>
+    </header>
+
+    <section class="features">
+        <div class="container">
+            <div class="intro-text">
+                <h2 class="serif">The Neighborhood Favorite</h2>
+                <p>We believe in the simple things. Authentic North Indian flavors, a cold glass of draught beer, and a rooftop breeze that makes you forget the city traffic.</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fas fa-utensils"></i></div>
+                    <h3>Authentic Flavors</h3>
+                    <p>Known for the best Butter Chicken in HAL. Rich, creamy, and made the traditional way.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fas fa-beer"></i></div>
+                    <h3>Cold Brews</h3>
+                    <p>Draught beer served at sub-zero temperatures. The perfect companion for your evening.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fas fa-cloud-moon"></i></div>
+                    <h3>Rooftop Vibes</h3>
+                    <p>An open-air section that lets you enjoy the Bangalore weather away from the noise.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu" class="menu-section">
+        <div class="container">
+            <div class="menu-header">
+                <h2 class="serif" style="font-size: 2.5rem; margin-bottom: 10px;">Our Selections</h2>
+                <p style="color: var(--text-muted);">Curated for comfort and flavor.</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-link active" onclick="openTab(event, 'signature')">Signatures</button>
+                <button class="tab-link" onclick="openTab(event, 'starters')">Starters</button>
+                <button class="tab-link" onclick="openTab(event, 'drinks')">The Bar</button>
+            </div>
+
+            <div id="signature" class="menu-grid active">
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Butter Chicken</h4>
+                        <p>The legend of HAL. Smoky tandoori chicken in rich tomato gravy.</p>
+                    </div>
+                    <div class="price">₹320</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Mutton Rogan Josh</h4>
+                        <p>Slow-cooked lamb with Kashmiri spices.</p>
+                    </div>
+                    <div class="price">₹380</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Dal Makhani</h4>
+                        <p>Black lentils simmered overnight with cream and butter.</p>
+                    </div>
+                    <div class="price">₹240</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Tandoori Platter</h4>
+                        <p>Assorted kebabs: Chicken Tikka, Seekh, and Prawns.</p>
+                    </div>
+                    <div class="price">₹550</div>
+                </div>
+            </div>
+
+            <div id="starters" class="menu-grid">
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Hara Bhara Kebab</h4>
+                        <p>Spinach and green pea patties, shallow fried.</p>
+                    </div>
+                    <div class="price">₹240</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Gobi Manchurian</h4>
+                        <p>Crispy cauliflower in spicy soy-garlic sauce.</p>
+                    </div>
+                    <div class="price">₹180</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Peanut Masala</h4>
+                        <p>Roasted peanuts with onion, tomato, chili, and lime.</p>
+                    </div>
+                    <div class="price">₹120</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Chicken 65</h4>
+                        <p>Spicy, deep-fried chicken bites with curry leaves.</p>
+                    </div>
+                    <div class="price">₹260</div>
+                </div>
+            </div>
+
+            <div id="drinks" class="menu-grid">
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Draught Beer</h4>
+                        <p>Chilled Mug (500ml)</p>
+                    </div>
+                    <div class="price">₹180</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Old Monk</h4>
+                        <p>The Classic Rum (60ml)</p>
+                    </div>
+                    <div class="price">₹140</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Signature Whisky</h4>
+                        <p>Premium Blend (60ml)</p>
+                    </div>
+                    <div class="price">₹220</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h4>Fresh Lime Soda</h4>
+                        <p>Sweet / Salt / Mixed</p>
+                    </div>
+                    <div class="price">₹80</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonial">
+        <div class="container">
+            <i class="fas fa-quote-left quote-icon"></i>
+            <p class="quote-text">"It’s not just about the food; it’s about the feeling. Newton's feels like home, but with better service and colder beer."</p>
+            <p class="reviewer">— A Regular since 2018</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-logo">Newton's</div>
+            <p style="color: var(--text-muted);">4121/Q, HAL Old Airport Rd, HAL 2nd Stage, Bangalore</p>
+            <div class="footer-links">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="https://goo.gl/maps/YOUR_LINK">Google Maps</a>
+            </div>
+            <p style="font-size: 0.8rem; color: #555;">© 2026 Newton's Resto Bar. Crafted by You.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 1. LOADER
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.transform = 'translateY(-100%)';
+                document.body.classList.add('loaded');
+            }, 1000);
+        });
+
+        // 2. PARALLAX
+        window.addEventListener('scroll', () => {
+            const scroll = window.scrollY;
+            document.getElementById('hero-bg').style.transform = `translateY(${scroll * 0.5}px)`;
+        });
+
+        // 3. SMART NAVBAR
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.scrollY;
+            const nav = document.getElementById('navbar');
+            
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // 4. MENU TABS
+        function openTab(evt, category) {
+            const tabs = document.querySelectorAll('.menu-grid');
+            const buttons = document.querySelectorAll('.tab-link');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(category).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
